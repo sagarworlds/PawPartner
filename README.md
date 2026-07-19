@@ -1,4 +1,4 @@
-# Stray Care: Stray Animal Management & Medical Care App
+# Paw Partner: Stray Animal Management & Medical Care App
 
 Stray Care is a cross-platform mobile application developed with **.NET 10 MAUI**, designed to help citizens, animal lovers, and non-governmental organizations (NGOs) log, track, and coordinate stray animal welfare operations across Indian cities.
 

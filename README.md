@@ -1,5 +1,8 @@
 # Paw Partner: Stray Animal Management & Medical Care App
 
+[![.NET MAUI](https://img.shields.io/badge/.NET_MAUI-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/en-us/apps/maui)
+[![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=c-sharp&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/csharp/)
+
 Stray Care is a cross-platform mobile application developed with **.NET 10 MAUI**, designed to help citizens, animal lovers, and non-governmental organizations (NGOs) log, track, and coordinate stray animal welfare operations across Indian cities.
 
 The application addresses critical urban issues such as human-animal conflicts and delayed medical responses to injured or sick animals by streamlining tracking and medical dispatch efforts.
@@ -68,3 +71,11 @@ PuneStrayCare/
 ├── Platforms/          # Platform-specific configurations (Android, iOS, Windows, Mac)
 └── Resources/          # Fonts, Icons, Styles, and Images assets
 ```
+
+---
+
+## ⭐ Support & Issues
+
+If you find this project useful, please consider giving it a ⭐ star! 
+
+If you encounter any bugs or have feature requests, please [open an issue](../../issues) on the repository. We appreciate your feedback!

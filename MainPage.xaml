@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PuneStrayCare.ViewModels"
+             x:DataType="vm:MainViewModel"
+             x:Class="PuneStrayCare.MainPage"
+             Title="Stray Animal Care"
+             BackgroundColor="#F9FAFB">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20">
+            
+            <!-- Header Banner with City Selector -->
+            <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" BackgroundColor="#6B21A8" Padding="20">
+                <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto" RowSpacing="10">
+                    <VerticalStackLayout Grid.Column="0" Grid.Row="0" Spacing="2">
+                        <Label Text="Stray Animal Tracker" 
+                               TextColor="White" 
+                               FontSize="22" 
+                               FontAttributes="Bold" />
+                        <Label Text="Coordinating census, birth control (ABC), and rescue." 
+                               TextColor="#E9D5FF" 
+                               FontSize="11" />
+                    </VerticalStackLayout>
+                    
+                    <!-- City Selector -->
+                    <VerticalStackLayout Grid.Column="1" Grid.Row="0" WidthRequest="130" VerticalOptions="Center">
+                        <Label Text="Active City" TextColor="#E9D5FF" FontSize="10" FontAttributes="Bold" Margin="0,0,0,2"/>
+                        <Picker ItemsSource="{Binding Cities}" 
+                                SelectedItem="{Binding SelectedCity}" 
+                                TextColor="White" 
+                                BackgroundColor="#7C3AED"
+                                TitleColor="White"
+                                HeightRequest="38"/>
+                    </VerticalStackLayout>
+
+                    <Label Grid.Row="1" Grid.ColumnSpan="2" 
+                           Text="{Binding SelectedCity, StringFormat='Displaying tracking logs, ambulances, and foster homes in {0}.'}" 
+                           TextColor="#E9D5FF" 
+                           FontAttributes="Italic"
+                           FontSize="12" />
+                </Grid>
+            </Border>
+
+            <!-- Dashboard Stats Grid -->
+            <Label Text="Key Performance &amp; Tracking Stats" FontSize="18" FontAttributes="Bold" TextColor="#374151" Margin="0,10,0,0"/>
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="15" RowSpacing="15">
+                
+                <!-- Total Sighted -->
+                <Border Grid.Row="0" Grid.Column="0" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="🐾 Sighted Census" FontSize="12" TextColor="#6B7280" FontAttributes="Bold"/>
+                        <Label Text="{Binding TotalSightings}" FontSize="32" FontAttributes="Bold" TextColor="#111827"/>
+                        <Label Text="Total logged strays" FontSize="10" TextColor="#9CA3AF"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Sterilization Rate -->
+                <Border Grid.Row="0" Grid.Column="1" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="✂️ Sterilization Rate" FontSize="12" TextColor="#6B7280" FontAttributes="Bold"/>
+                        <Label Text="{Binding SterilizationRate, StringFormat='{0}%'}" FontSize="32" FontAttributes="Bold" TextColor="#059669"/>
+                        <Label Text="Animal Birth Control (ABC)" FontSize="10" TextColor="#9CA3AF"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Sterilized Count -->
+                <Border Grid.Row="1" Grid.Column="0" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="✅ Sterilized (ABC)" FontSize="12" TextColor="#6B7280" FontAttributes="Bold"/>
+                        <Label Text="{Binding SterilizedCount}" FontSize="24" FontAttributes="Bold" TextColor="#059669"/>
+                        <Label Text="Vaccinated &amp; tagged" FontSize="10" TextColor="#9CA3AF"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Unsterilized Count -->
+                <Border Grid.Row="1" Grid.Column="1" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="⚠️ Needs ABC" FontSize="12" TextColor="#6B7280" FontAttributes="Bold"/>
+                        <Label Text="{Binding UnsterilizedCount}" FontSize="24" FontAttributes="Bold" TextColor="#D97706"/>
+                        <Label Text="Unsterilized strays remaining" FontSize="10" TextColor="#9CA3AF"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Active Ambulances -->
+                <Border Grid.Row="2" Grid.Column="0" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="🚑 Ready Ambulances" FontSize="12" TextColor="#6B7280" FontAttributes="Bold"/>
+                        <Label Text="{Binding AvailableAmbulances}" FontSize="24" FontAttributes="Bold" TextColor="#2563EB"/>
+                        <Label Text="On-call in active city" FontSize="10" TextColor="#9CA3AF"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Available Fosters -->
+                <Border Grid.Row="2" Grid.Column="1" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="🏡 Active Foster Homes" FontSize="12" TextColor="#6B7280" FontAttributes="Bold"/>
+                        <Label Text="{Binding TotalFostersAvailable}" FontSize="24" FontAttributes="Bold" TextColor="#0D9488"/>
+                        <Label Text="Hosts with slots free" FontSize="10" TextColor="#9CA3AF"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Active Emergencies Alert Banner (conditional/mock color) -->
+            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#FCA5A5" BackgroundColor="#FEF2F2" Padding="15" IsVisible="True">
+                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="15" VerticalOptions="Center">
+                    <Label Grid.Column="0" Text="🚨" FontSize="28" VerticalOptions="Center"/>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label Text="Active Emergency Rescue Alerts" FontAttributes="Bold" TextColor="#991B1B" FontSize="14"/>
+                        <Label Text="{Binding ActiveEmergencies, StringFormat='There are {0} active ambulance/rescue dispatches in this city.'}" 
+                               TextColor="#7F1D1D" FontSize="12"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Quick Action Links -->
+            <Label Text="Quick Tasks" FontSize="18" FontAttributes="Bold" TextColor="#374151" Margin="0,10,0,0"/>
+
+            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="10">
+                <VerticalStackLayout Spacing="10">
+                    <Button Text="📋 Log Sighting / Census Details" 
+                            Command="{Binding LoadDashboardStatsCommand}"
+                            BackgroundColor="#6B21A8" 
+                            TextColor="White" 
+                            HeightRequest="44" 
+                            FontAttributes="Bold" />
+                    
+                    <Label Text="Use the tabs at the bottom to explore the full suite: Census Sighting Logging, Ambulance Dispatch Simulator, and Foster Finder." 
+                           TextColor="#6B7280" 
+                           FontSize="12" 
+                           HorizontalTextAlignment="Center" 
+                           Margin="0,5,0,0"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Refresh Button -->
+            <Button Text="🔄 Refresh Dashboard Data" 
+                    Command="{Binding LoadDashboardStatsCommand}"
+                    BackgroundColor="#4B5563"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HorizontalOptions="Center" 
+                    Margin="0,10,0,0"/>
+            
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

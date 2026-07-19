@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <!-- Heart outline -->
+    <path d="M 228 370 C 228 370 110 280 110 180 C 110 115 165 75 228 140 C 291 75 346 115 346 180 C 346 280 228 370 228 370 Z" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linejoin="round" />
+    
+    <!-- Paw Print Toes -->
+    <circle cx="170" cy="170" r="22" fill="#FFFFFF" />
+    <circle cx="208" cy="130" r="24" fill="#FFFFFF" />
+    <circle cx="248" cy="130" r="24" fill="#FFFFFF" />
+    <circle cx="286" cy="170" r="22" fill="#FFFFFF" />
+    
+    <!-- Paw Main Pad -->
+    <path d="M 228 195 C 195 195 170 215 170 248 C 170 285 195 300 228 300 C 261 300 286 285 286 248 C 286 215 261 195 228 195 Z" fill="#FFFFFF" />
+    
+    <!-- Medical Cross Cutout -->
+    <rect x="221" y="223" width="14" height="50" rx="3" fill="#6B21A8" />
+    <rect x="203" y="241" width="50" height="14" rx="3" fill="#6B21A8" />
+</svg>

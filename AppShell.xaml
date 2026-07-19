@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="PuneStrayCare.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:PuneStrayCare"
+    xmlns:views="clr-namespace:PuneStrayCare.Views"
+    Shell.FlyoutBehavior="Disabled"
+    Title="Stray Care Tracker">
+
+    <TabBar>
+        <Tab Title="Dashboard">
+            <ShellContent ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
+        </Tab>
+        <Tab Title="Census &amp; ABC">
+            <ShellContent ContentTemplate="{DataTemplate views:CensusPage}" Route="CensusPage" />
+        </Tab>
+        <Tab Title="Rescue &amp; Ambulance">
+            <ShellContent ContentTemplate="{DataTemplate views:AmbulancePage}" Route="AmbulancePage" />
+        </Tab>
+        <Tab Title="Foster Finder">
+            <ShellContent ContentTemplate="{DataTemplate views:FosterPage}" Route="FosterPage" />
+        </Tab>
+    </TabBar>
+
+</Shell>

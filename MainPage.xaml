@@ -7,6 +7,10 @@
              Title="Stray Animal Care"
              BackgroundColor="#F9FAFB">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="🌓" Command="{Binding ChangeThemeCommand}" />
+    </ContentPage.ToolbarItems>
+
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="20">
             

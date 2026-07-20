@@ -82,5 +82,30 @@ namespace PuneStrayCare.ViewModels
                 IsBusy = false;
             }
         }
+
+        [RelayCommand]
+        public async Task ChangeThemeAsync()
+        {
+            var action = await Application.Current.MainPage.DisplayActionSheet(
+                "Select Theme", 
+                "Cancel", 
+                null, 
+                "System Default", 
+                "Light ☀️", 
+                "Dark 🌙");
+            
+            if (action == "System Default")
+            {
+                Application.Current.UserAppTheme = AppTheme.Unspecified;
+            }
+            else if (action == "Light ☀️")
+            {
+                Application.Current.UserAppTheme = AppTheme.Light;
+            }
+            else if (action == "Dark 🌙")
+            {
+                Application.Current.UserAppTheme = AppTheme.Dark;
+            }
+        }
     }
 }

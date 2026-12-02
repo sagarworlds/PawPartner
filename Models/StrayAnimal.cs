@@ -20,6 +20,6 @@ namespace PuneStrayCare.Models
         // Helper displays
         public string StatusSummary => $"{SterilizationStatus} | {VaccinationStatus}";
         public string SightingDateDisplay => SightingDate.ToString("dd MMM yyyy");
-        public string SpeciesIcon => Species.ToLower() == "cat" ? "🐱" : "🐶";
+        public string SpeciesIcon => string.Equals(Species, "cat", StringComparison.OrdinalIgnoreCase) ? "🐱" : "🐶";
     }
 }

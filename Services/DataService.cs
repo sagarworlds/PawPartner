@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using PuneStrayCare.Models;
 
@@ -15,12 +16,19 @@ namespace PuneStrayCare.Services
         private readonly string _fostersFilePath = Path.Combine(FileSystem.AppDataDirectory, "fosters.json");
         private readonly string _emergenciesFilePath = Path.Combine(FileSystem.AppDataDirectory, "emergencies.json");
 
+        private readonly SemaphoreSlim _lock = new(1, 1);
+
         private List<StrayAnimal> _animals = new();
         private List<Ambulance> _ambulances = new();
         private List<FosterHome> _fosters = new();
         private List<EmergencyCall> _emergencies = new();
 
-        public string CurrentCity { get; set; } = "Pune";
+        private string _currentCity = "Pune";
+        public string CurrentCity
+        {
+            get => _currentCity;
+            set => _currentCity = string.IsNullOrWhiteSpace(value) ? "Pune" : value.Trim();
+        }
 
         public DataService()
         {
@@ -29,169 +37,191 @@ namespace PuneStrayCare.Services
 
         private void InitializeData()
         {
+            _animals = LoadOrSeed(_animalsFilePath, GetMockAnimals);
+            _ambulances = LoadOrSeed(_ambulancesFilePath, GetMockAmbulances);
+            _fosters = LoadOrSeed(_fostersFilePath, GetMockFosters);
+            _emergencies = LoadOrSeed(_emergenciesFilePath, GetMockEmergencies);
+        }
+
+        private static List<T> LoadOrSeed<T>(string filePath, Func<List<T>> mockFactory)
+        {
             try
             {
-                // Animals Loading / Mocking
-                if (File.Exists(_animalsFilePath))
+                if (File.Exists(filePath))
                 {
-                    var json = File.ReadAllText(_animalsFilePath);
-                    _animals = JsonSerializer.Deserialize<List<StrayAnimal>>(json) ?? new();
-                }
-                else
-                {
-                    _animals = GetMockAnimals();
-                    SaveAnimals();
-                }
-
-                // Ambulances Loading / Mocking
-                if (File.Exists(_ambulancesFilePath))
-                {
-                    var json = File.ReadAllText(_ambulancesFilePath);
-                    _ambulances = JsonSerializer.Deserialize<List<Ambulance>>(json) ?? new();
-                }
-                else
-                {
-                    _ambulances = GetMockAmbulances();
-                    SaveAmbulances();
-                }
-
-                // Fosters Loading / Mocking
-                if (File.Exists(_fostersFilePath))
-                {
-                    var json = File.ReadAllText(_fostersFilePath);
-                    _fosters = JsonSerializer.Deserialize<List<FosterHome>>(json) ?? new();
-                }
-                else
-                {
-                    _fosters = GetMockFosters();
-                    SaveFosters();
-                }
-
-                // Emergencies Loading / Mocking
-                if (File.Exists(_emergenciesFilePath))
-                {
-                    var json = File.ReadAllText(_emergenciesFilePath);
-                    _emergencies = JsonSerializer.Deserialize<List<EmergencyCall>>(json) ?? new();
-                }
-                else
-                {
-                    _emergencies = GetMockEmergencies();
-                    SaveEmergencies();
+                    var json = File.ReadAllText(filePath);
+                    var deserialized = JsonSerializer.Deserialize<List<T>>(json);
+                    if (deserialized != null)
+                    {
+                        return deserialized;
+                    }
                 }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Data Service Init Error: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Data Service Load Error ({Path.GetFileName(filePath)}): {ex.Message}");
+            }
+
+            var fallbackData = mockFactory();
+            try
+            {
+                SaveAtomic(filePath, fallbackData);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Data Service Seed Error ({Path.GetFileName(filePath)}): {ex.Message}");
+            }
+            return fallbackData;
+        }
+
+        private static void SaveAtomic<T>(string filePath, List<T> items)
+        {
+            var directory = Path.GetDirectoryName(filePath);
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            var tempPath = $"{filePath}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                var json = JsonSerializer.Serialize(items);
+                File.WriteAllText(tempPath, json);
+                File.Move(tempPath, filePath, overwrite: true);
+            }
+            catch
+            {
+                try
+                {
+                    if (File.Exists(tempPath))
+                    {
+                        File.Delete(tempPath);
+                    }
+                }
+                catch
+                {
+                    // Best-effort temp cleanup
+                }
+                throw;
             }
         }
 
-        // --- Save Helpers ---
-        private void SaveAnimals() => File.WriteAllText(_animalsFilePath, JsonSerializer.Serialize(_animals));
-        private void SaveAmbulances() => File.WriteAllText(_ambulancesFilePath, JsonSerializer.Serialize(_ambulances));
-        private void SaveFosters() => File.WriteAllText(_fostersFilePath, JsonSerializer.Serialize(_fosters));
-        private void SaveEmergencies() => File.WriteAllText(_emergenciesFilePath, JsonSerializer.Serialize(_emergencies));
+        private async Task<List<T>> GetFilteredCopyAsync<T>(
+            List<T> source,
+            Func<T, string, bool> cityPredicate,
+            Func<IEnumerable<T>, IEnumerable<T>>? transform = null)
+        {
+            await _lock.WaitAsync();
+            try
+            {
+                var activeCity = CurrentCity;
+                IEnumerable<T> query = source.Where(item => item != null && cityPredicate(item, activeCity));
+                if (transform != null)
+                {
+                    query = transform(query);
+                }
+                return query.ToList();
+            }
+            finally
+            {
+                _lock.Release();
+            }
+        }
+
+        private async Task AddItemAsync<T>(List<T> list, string filePath, T item, Action<T, string> assignCity)
+        {
+            if (item == null) return;
+
+            await _lock.WaitAsync();
+            try
+            {
+                assignCity(item, CurrentCity);
+                list.Add(item);
+                SaveAtomic(filePath, list);
+            }
+            finally
+            {
+                _lock.Release();
+            }
+        }
+
+        private async Task UpdateItemAsync<T>(List<T> list, string filePath, T item, Func<T, string?> getId)
+        {
+            if (item == null) return;
+            var targetId = getId(item);
+            if (string.IsNullOrEmpty(targetId)) return;
+
+            await _lock.WaitAsync();
+            try
+            {
+                var index = list.FindIndex(existing =>
+                    existing != null && string.Equals(getId(existing), targetId, StringComparison.Ordinal));
+                if (index >= 0)
+                {
+                    list[index] = item;
+                    SaveAtomic(filePath, list);
+                }
+            }
+            finally
+            {
+                _lock.Release();
+            }
+        }
 
         // --- Stray Animals ---
-        public Task<IEnumerable<StrayAnimal>> GetAnimalsAsync()
+        public async Task<IEnumerable<StrayAnimal>> GetAnimalsAsync()
         {
-            var filtered = _animals.Where(a => a.City.Equals(CurrentCity, StringComparison.OrdinalIgnoreCase))
-                                   .OrderByDescending(a => a.SightingDate);
-            return Task.FromResult<IEnumerable<StrayAnimal>>(filtered);
+            return await GetFilteredCopyAsync(
+                _animals,
+                (a, city) => string.Equals(a.City, city, StringComparison.OrdinalIgnoreCase),
+                items => items.OrderByDescending(a => a.SightingDate));
         }
 
         public Task AddAnimalAsync(StrayAnimal animal)
-        {
-            animal.City = CurrentCity; // Ensure aligned with selected city
-            _animals.Add(animal);
-            SaveAnimals();
-            return Task.CompletedTask;
-        }
+            => AddItemAsync(_animals, _animalsFilePath, animal, (a, city) => a.City = city);
 
         public Task UpdateAnimalAsync(StrayAnimal animal)
-        {
-            var existing = _animals.FirstOrDefault(a => a.Id == animal.Id);
-            if (existing != null)
-            {
-                _animals.Remove(existing);
-                _animals.Add(animal);
-                SaveAnimals();
-            }
-            return Task.CompletedTask;
-        }
+            => UpdateItemAsync(_animals, _animalsFilePath, animal, a => a.Id);
 
         // --- Ambulances ---
-        public Task<IEnumerable<Ambulance>> GetAmbulancesAsync()
+        public async Task<IEnumerable<Ambulance>> GetAmbulancesAsync()
         {
-            var filtered = _ambulances.Where(a => a.City.Equals(CurrentCity, StringComparison.OrdinalIgnoreCase));
-            return Task.FromResult<IEnumerable<Ambulance>>(filtered);
+            return await GetFilteredCopyAsync(
+                _ambulances,
+                (a, city) => string.Equals(a.City, city, StringComparison.OrdinalIgnoreCase));
         }
 
         public Task UpdateAmbulanceAsync(Ambulance ambulance)
-        {
-            var existing = _ambulances.FirstOrDefault(a => a.Id == ambulance.Id);
-            if (existing != null)
-            {
-                _ambulances.Remove(existing);
-                _ambulances.Add(ambulance);
-                SaveAmbulances();
-            }
-            return Task.CompletedTask;
-        }
+            => UpdateItemAsync(_ambulances, _ambulancesFilePath, ambulance, a => a.Id);
 
         // --- Foster Homes ---
-        public Task<IEnumerable<FosterHome>> GetFosterHomesAsync()
+        public async Task<IEnumerable<FosterHome>> GetFosterHomesAsync()
         {
-            var filtered = _fosters.Where(f => f.City.Equals(CurrentCity, StringComparison.OrdinalIgnoreCase));
-            return Task.FromResult<IEnumerable<FosterHome>>(filtered);
+            return await GetFilteredCopyAsync(
+                _fosters,
+                (f, city) => string.Equals(f.City, city, StringComparison.OrdinalIgnoreCase));
         }
 
         public Task AddFosterHomeAsync(FosterHome home)
-        {
-            home.City = CurrentCity; // Ensure aligned with selected city
-            _fosters.Add(home);
-            SaveFosters();
-            return Task.CompletedTask;
-        }
+            => AddItemAsync(_fosters, _fostersFilePath, home, (h, city) => h.City = city);
 
         public Task UpdateFosterHomeAsync(FosterHome home)
-        {
-            var existing = _fosters.FirstOrDefault(h => h.Id == home.Id);
-            if (existing != null)
-            {
-                _fosters.Remove(existing);
-                _fosters.Add(home);
-                SaveFosters();
-            }
-            return Task.CompletedTask;
-        }
+            => UpdateItemAsync(_fosters, _fostersFilePath, home, h => h.Id);
 
         // --- Emergencies ---
-        public Task<IEnumerable<EmergencyCall>> GetEmergencyCallsAsync()
+        public async Task<IEnumerable<EmergencyCall>> GetEmergencyCallsAsync()
         {
-            var filtered = _emergencies.Where(e => e.City.Equals(CurrentCity, StringComparison.OrdinalIgnoreCase))
-                                       .OrderByDescending(e => e.ReportTime);
-            return Task.FromResult<IEnumerable<EmergencyCall>>(filtered);
+            return await GetFilteredCopyAsync(
+                _emergencies,
+                (e, city) => string.Equals(e.City, city, StringComparison.OrdinalIgnoreCase),
+                items => items.OrderByDescending(e => e.ReportTime));
         }
 
         public Task AddEmergencyCallAsync(EmergencyCall call)
-        {
-            call.City = CurrentCity; // Ensure aligned
-            _emergencies.Add(call);
-            SaveEmergencies();
-            return Task.CompletedTask;
-        }
+            => AddItemAsync(_emergencies, _emergenciesFilePath, call, (c, city) => c.City = city);
 
         public Task UpdateEmergencyCallAsync(EmergencyCall call)
-        {
-            var existing = _emergencies.FirstOrDefault(e => e.Id == call.Id);
-            if (existing != null)
-            {
-                _emergencies.Remove(existing);
-                _emergencies.Add(call);
-                SaveEmergencies();
-            }
-            return Task.CompletedTask;
-        }
+            => UpdateItemAsync(_emergencies, _emergenciesFilePath, call, c => c.Id);
 
         // --- Mock Data Providers ---
         private List<StrayAnimal> GetMockAnimals() => new()
@@ -212,8 +242,8 @@ namespace PuneStrayCare.Services
         private List<Ambulance> GetMockAmbulances() => new()
         {
             // Pune
-            new Ambulance { Id = "A1", VehicleNumber = "MH-12-QW-5678", City = "Pune", DriverName = "Ramesh Shinde", ContactNumber = "+91 98765 43210", Status = "Available", CurrentArea = "Kothrud" },
-            new Ambulance { Id = "A2", VehicleNumber = "MH-12-ER-1234", City = "Pune", DriverName = "Sanjay Patil", ContactNumber = "+91 98234 56789", Status = "Busy", CurrentArea = "Koregaon Park" },
+            new Ambulance { Id = "A1", VehicleNumber = "MH-12-QW-5678", City = "Pune", DriverName = "Ramesh Shinde", ContactNumber = "+91 98765 43210", Status = "Busy", CurrentArea = "Kothrud" },
+            new Ambulance { Id = "A2", VehicleNumber = "MH-12-ER-1234", City = "Pune", DriverName = "Sanjay Patil", ContactNumber = "+91 98234 56789", Status = "Available", CurrentArea = "Koregaon Park" },
             
             // Mumbai
             new Ambulance { Id = "A3", VehicleNumber = "MH-02-XY-9012", City = "Mumbai", DriverName = "Karan Singh", ContactNumber = "+91 91234 56780", Status = "Available", CurrentArea = "Bandra" },

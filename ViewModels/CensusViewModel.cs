@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PuneStrayCare.Helpers;
 using PuneStrayCare.Models;
 using PuneStrayCare.Services;
 
@@ -35,7 +37,7 @@ namespace PuneStrayCare.ViewModels
         private string _newAnimalSpecies = "Dog"; // "Dog", "Cat"
 
         [ObservableProperty]
-        private string _newAnimalLocation = "Kothrud"; // Pune Area
+        private string _newAnimalLocation = string.Empty;
 
         [ObservableProperty]
         private string _newAnimalDescription = string.Empty;
@@ -54,36 +56,54 @@ namespace PuneStrayCare.ViewModels
         private ObservableCollection<string> _cityAreas = new();
 
         public List<string> SpeciesOptions { get; } = new() { "Dog", "Cat" };
+        public List<string> SpeciesFilterOptions { get; } = new() { "All", "Dog", "Cat" };
         public List<string> SterilizationOptions { get; } = new() { "Sterilized", "Unsterilized", "In Progress" };
+        public List<string> SterilizationFilterOptions { get; } = new() { "All", "Sterilized", "Unsterilized", "In Progress" };
         public List<string> VaccinationOptions { get; } = new() { "Fully Vaccinated", "Partially Vaccinated", "Not Vaccinated" };
 
         public CensusViewModel(IDataService dataService)
         {
             _dataService = dataService;
+            SyncCityState();
+        }
+
+        partial void OnSearchQueryChanged(string value)
+        {
+            ApplyFilters();
+        }
+
+        partial void OnSelectedSpeciesFilterChanged(string value)
+        {
+            ApplyFilters();
+        }
+
+        partial void OnSelectedSterilizationFilterChanged(string value)
+        {
+            ApplyFilters();
+        }
+
+        private void SyncCityState()
+        {
+            NewAnimalLocation = CityConfig.SyncCityAreas(CityAreas, _dataService.CurrentCity, NewAnimalLocation);
+        }
+
+        private async Task RefreshAnimalsInternalAsync()
+        {
+            SyncCityState();
+            var animals = await _dataService.GetAnimalsAsync();
+            _allAnimals = animals.ToList();
+            ApplyFilters();
         }
 
         [RelayCommand]
         public async Task LoadAnimalsAsync()
         {
+            if (IsBusy) return;
+
             IsBusy = true;
             try
             {
-                // Update City Areas
-                CityAreas.Clear();
-                var areas = PuneStrayCare.Helpers.CityConfig.GetAreasForCity(_dataService.CurrentCity);
-                foreach (var area in areas)
-                {
-                    CityAreas.Add(area);
-                }
-
-                if (!CityAreas.Contains(NewAnimalLocation))
-                {
-                    NewAnimalLocation = CityAreas.FirstOrDefault() ?? string.Empty;
-                }
-
-                var animals = await _dataService.GetAnimalsAsync();
-                _allAnimals = animals.ToList();
-                ApplyFilters();
+                await RefreshAnimalsInternalAsync();
             }
             catch (Exception ex)
             {
@@ -102,87 +122,134 @@ namespace PuneStrayCare.ViewModels
 
             if (!string.IsNullOrWhiteSpace(SearchQuery))
             {
-                filtered = filtered.Where(a => 
-                    a.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) || 
-                    a.LastSightedLocation.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
-                    a.Description.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase));
+                var query = SearchQuery.Trim();
+                filtered = filtered.Where(a =>
+                    a.Name?.Contains(query, StringComparison.OrdinalIgnoreCase) == true ||
+                    a.LastSightedLocation?.Contains(query, StringComparison.OrdinalIgnoreCase) == true ||
+                    a.Description?.Contains(query, StringComparison.OrdinalIgnoreCase) == true);
             }
 
-            if (SelectedSpeciesFilter != "All")
+            if (!string.IsNullOrEmpty(SelectedSpeciesFilter) &&
+                !string.Equals(SelectedSpeciesFilter, "All", StringComparison.OrdinalIgnoreCase))
             {
-                filtered = filtered.Where(a => a.Species.Equals(SelectedSpeciesFilter, StringComparison.OrdinalIgnoreCase));
+                filtered = filtered.Where(a =>
+                    string.Equals(a.Species, SelectedSpeciesFilter, StringComparison.OrdinalIgnoreCase));
             }
 
-            if (SelectedSterilizationFilter != "All")
+            if (!string.IsNullOrEmpty(SelectedSterilizationFilter) &&
+                !string.Equals(SelectedSterilizationFilter, "All", StringComparison.OrdinalIgnoreCase))
             {
-                filtered = filtered.Where(a => a.SterilizationStatus.Equals(SelectedSterilizationFilter, StringComparison.OrdinalIgnoreCase));
+                filtered = filtered.Where(a =>
+                    string.Equals(a.SterilizationStatus, SelectedSterilizationFilter, StringComparison.OrdinalIgnoreCase));
             }
 
             FilteredAnimals = new ObservableCollection<StrayAnimal>(filtered);
         }
 
-        [RelayCommand]
+        [RelayCommand(AllowConcurrentExecutions = false)]
         public async Task AddAnimalSightingAsync()
         {
+            if (IsBusy) return;
+
             if (string.IsNullOrWhiteSpace(NewAnimalName))
             {
-                await Shell.Current.DisplayAlertAsync("Validation Error", "Please provide a name or identification for the animal.", "OK");
+                if (Shell.Current != null)
+                {
+                    await Shell.Current.DisplayAlertAsync("Validation Error", "Please provide a name or identification for the animal.", "OK");
+                }
                 return;
             }
 
-            var newAnimal = new StrayAnimal
+            if (string.IsNullOrWhiteSpace(NewAnimalLocation))
             {
-                Species = NewAnimalSpecies,
-                Name = NewAnimalName,
-                LastSightedLocation = NewAnimalLocation,
-                Description = NewAnimalDescription,
-                SterilizationStatus = NewAnimalSterilization,
-                VaccinationStatus = NewAnimalVaccination,
-                SightingDate = DateTime.Now
-            };
+                if (Shell.Current != null)
+                {
+                    await Shell.Current.DisplayAlertAsync("Validation Error", "Please select a sighting area/location.", "OK");
+                }
+                return;
+            }
 
-            await _dataService.AddAnimalAsync(newAnimal);
-            
-            // Clear form
-            NewAnimalName = string.Empty;
-            NewAnimalDescription = string.Empty;
-            NewAnimalSterilization = "Unsterilized";
-            NewAnimalVaccination = "Not Vaccinated";
-
-            // Reload and refresh
-            await LoadAnimalsAsync();
-            await Shell.Current.DisplayAlertAsync("Success", "Animal sighting recorded successfully!", "OK");
-        }
-
-        [RelayCommand]
-        public async Task ToggleSterilizationAsync(StrayAnimal animal)
-        {
-            if (animal == null) return;
-
-            string[] options = { "Sterilized", "Unsterilized", "In Progress" };
-            string selected = await Shell.Current.DisplayActionSheetAsync($"Update Sterilization for {animal.Name}", "Cancel", null, options);
-            
-            if (selected != "Cancel" && !string.IsNullOrEmpty(selected))
+            IsBusy = true;
+            try
             {
-                animal.SterilizationStatus = selected;
-                await _dataService.UpdateAnimalAsync(animal);
-                await LoadAnimalsAsync();
+                var newAnimal = new StrayAnimal
+                {
+                    Species = string.IsNullOrWhiteSpace(NewAnimalSpecies) ? "Dog" : NewAnimalSpecies,
+                    Name = NewAnimalName.Trim(),
+                    LastSightedLocation = NewAnimalLocation.Trim(),
+                    Description = NewAnimalDescription?.Trim() ?? string.Empty,
+                    SterilizationStatus = string.IsNullOrWhiteSpace(NewAnimalSterilization) ? "Unsterilized" : NewAnimalSterilization,
+                    VaccinationStatus = string.IsNullOrWhiteSpace(NewAnimalVaccination) ? "Not Vaccinated" : NewAnimalVaccination,
+                    SightingDate = DateTime.Now
+                };
+
+                await _dataService.AddAnimalAsync(newAnimal);
+
+                // Clear form
+                NewAnimalSpecies = "Dog";
+                NewAnimalName = string.Empty;
+                NewAnimalDescription = string.Empty;
+                NewAnimalSterilization = "Unsterilized";
+                NewAnimalVaccination = "Not Vaccinated";
+
+                await RefreshAnimalsInternalAsync();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+
+            if (Shell.Current != null)
+            {
+                await Shell.Current.DisplayAlertAsync("Success", "Animal sighting recorded successfully!", "OK");
             }
         }
 
-        [RelayCommand]
-        public async Task ToggleVaccinationAsync(StrayAnimal animal)
+        [RelayCommand(AllowConcurrentExecutions = false)]
+        public async Task ToggleSterilizationAsync(StrayAnimal? animal)
         {
-            if (animal == null) return;
+            if (animal == null || IsBusy || Shell.Current == null) return;
+
+            string[] options = { "Sterilized", "Unsterilized", "In Progress" };
+            string selected = await Shell.Current.DisplayActionSheetAsync($"Update Sterilization for {animal.Name}", "Cancel", null, options);
+
+            if (!string.IsNullOrEmpty(selected) && selected != "Cancel")
+            {
+                IsBusy = true;
+                try
+                {
+                    animal.SterilizationStatus = selected;
+                    await _dataService.UpdateAnimalAsync(animal);
+                    await RefreshAnimalsInternalAsync();
+                }
+                finally
+                {
+                    IsBusy = false;
+                }
+            }
+        }
+
+        [RelayCommand(AllowConcurrentExecutions = false)]
+        public async Task ToggleVaccinationAsync(StrayAnimal? animal)
+        {
+            if (animal == null || IsBusy || Shell.Current == null) return;
 
             string[] options = { "Fully Vaccinated", "Partially Vaccinated", "Not Vaccinated" };
             string selected = await Shell.Current.DisplayActionSheetAsync($"Update Vaccination for {animal.Name}", "Cancel", null, options);
-            
-            if (selected != "Cancel" && !string.IsNullOrEmpty(selected))
+
+            if (!string.IsNullOrEmpty(selected) && selected != "Cancel")
             {
-                animal.VaccinationStatus = selected;
-                await _dataService.UpdateAnimalAsync(animal);
-                await LoadAnimalsAsync();
+                IsBusy = true;
+                try
+                {
+                    animal.VaccinationStatus = selected;
+                    await _dataService.UpdateAnimalAsync(animal);
+                    await RefreshAnimalsInternalAsync();
+                }
+                finally
+                {
+                    IsBusy = false;
+                }
             }
         }
     }

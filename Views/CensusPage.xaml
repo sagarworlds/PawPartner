@@ -6,150 +6,175 @@
              x:DataType="vm:CensusViewModel"
              x:Class="PuneStrayCare.Views.CensusPage"
              Title="Stray Census &amp; Birth Control"
-             BackgroundColor="#F9FAFB">
+             Style="{StaticResource AppPageStyle}">
 
-    <Grid RowDefinitions="Auto, *" Padding="15" RowSpacing="15">
-        
-        <!-- Top Section: Filters & Log Sighting -->
-        <VerticalStackLayout Grid.Row="0" Spacing="10">
-            
-            <!-- Quick Add Collapsible / Card Form -->
-            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#6B21A8" BackgroundColor="White" Padding="15">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="➕ Log New Animal Sighting" FontAttributes="Bold" TextColor="#6B21A8" FontSize="16"/>
-                    
-                    <Grid ColumnDefinitions="*, *" ColumnSpacing="10" RowDefinitions="Auto, Auto, Auto" RowSpacing="8">
-                        <!-- Species and Name -->
-                        <VerticalStackLayout Grid.Row="0" Grid.Column="0">
-                            <Label Text="Species" FontSize="10" TextColor="#6B7280"/>
-                            <Picker ItemsSource="{Binding SpeciesOptions}" SelectedItem="{Binding NewAnimalSpecies}" HeightRequest="38"/>
-                        </VerticalStackLayout>
-                        
-                        <VerticalStackLayout Grid.Row="0" Grid.Column="1">
-                            <Label Text="Identifier / Name" FontSize="10" TextColor="#6B7280"/>
-                            <Entry Text="{Binding NewAnimalName}" Placeholder="e.g. Moti, or Cat near bank" HeightRequest="38"/>
-                        </VerticalStackLayout>
+    <Grid Padding="15">
+        <CollectionView ItemsSource="{Binding FilteredAnimals}">
+            <CollectionView.Header>
+                <!-- Top Section: Log Sighting & Filters (scrolls together with the list) -->
+                <VerticalStackLayout x:DataType="vm:CensusViewModel" Spacing="10" Margin="0,0,0,15">
 
-                        <!-- Area and Sterilization -->
-                        <VerticalStackLayout Grid.Row="1" Grid.Column="0">
-                            <Label Text="Area/Location" FontSize="10" TextColor="#6B7280"/>
-                            <Picker ItemsSource="{Binding CityAreas}" SelectedItem="{Binding NewAnimalLocation}" HeightRequest="38"/>
-                        </VerticalStackLayout>
+                    <!-- Quick Add Card Form -->
+                    <Border Style="{StaticResource CardBorderStyle}"
+                            Stroke="{AppThemeBinding Light={StaticResource PurpleAccentLight}, Dark={StaticResource PurpleAccentDark}}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="➕ Log New Animal Sighting"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource PurpleAccentLight}, Dark={StaticResource PurpleAccentDark}}"
+                                   FontSize="16"/>
 
-                        <VerticalStackLayout Grid.Row="1" Grid.Column="1">
-                            <Label Text="Birth Control (ABC)" FontSize="10" TextColor="#6B7280"/>
-                            <Picker ItemsSource="{Binding SterilizationOptions}" SelectedItem="{Binding NewAnimalSterilization}" HeightRequest="38"/>
-                        </VerticalStackLayout>
+                            <Grid ColumnDefinitions="*, *" ColumnSpacing="10" RowDefinitions="Auto, Auto, Auto" RowSpacing="8">
+                                <!-- Species and Name -->
+                                <VerticalStackLayout Grid.Row="0" Grid.Column="0">
+                                    <Label Text="Species" Style="{StaticResource FormFieldLabelStyle}"/>
+                                    <Picker ItemsSource="{Binding SpeciesOptions}"
+                                            SelectedItem="{Binding NewAnimalSpecies}"
+                                            Style="{StaticResource FormPickerStyle}"/>
+                                </VerticalStackLayout>
 
-                        <!-- Description & Vaccination -->
-                        <VerticalStackLayout Grid.Row="2" Grid.Column="0">
-                            <Label Text="Vaccination Status" FontSize="10" TextColor="#6B7280"/>
-                            <Picker ItemsSource="{Binding VaccinationOptions}" SelectedItem="{Binding NewAnimalVaccination}" HeightRequest="38"/>
-                        </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                                    <Label Text="Identifier / Name" Style="{StaticResource FormFieldLabelStyle}"/>
+                                    <Entry Text="{Binding NewAnimalName}"
+                                           Placeholder="e.g. Moti, or Cat near bank"
+                                           Style="{StaticResource FormEntryStyle}"/>
+                                </VerticalStackLayout>
 
-                        <VerticalStackLayout Grid.Row="2" Grid.Column="1">
-                            <Label Text="Description / Notes" FontSize="10" TextColor="#6B7280"/>
-                            <Entry Text="{Binding NewAnimalDescription}" Placeholder="Special markings/behavior" HeightRequest="38"/>
-                        </VerticalStackLayout>
-                    </Grid>
+                                <!-- Area and Sterilization -->
+                                <VerticalStackLayout Grid.Row="1" Grid.Column="0">
+                                    <Label Text="Area/Location" Style="{StaticResource FormFieldLabelStyle}"/>
+                                    <Picker ItemsSource="{Binding CityAreas}"
+                                            SelectedItem="{Binding NewAnimalLocation}"
+                                            Style="{StaticResource FormPickerStyle}"/>
+                                </VerticalStackLayout>
 
-                    <Button Text="Save Sighting Details" 
-                            Command="{Binding AddAnimalSightingCommand}"
-                            BackgroundColor="#6B21A8" 
-                            TextColor="White" 
-                            FontAttributes="Bold"
-                            HeightRequest="40" 
-                            Margin="0,5,0,0"/>
+                                <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+                                    <Label Text="Birth Control (ABC)" Style="{StaticResource FormFieldLabelStyle}"/>
+                                    <Picker ItemsSource="{Binding SterilizationOptions}"
+                                            SelectedItem="{Binding NewAnimalSterilization}"
+                                            Style="{StaticResource FormPickerStyle}"/>
+                                </VerticalStackLayout>
+
+                                <!-- Description & Vaccination -->
+                                <VerticalStackLayout Grid.Row="2" Grid.Column="0">
+                                    <Label Text="Vaccination Status" Style="{StaticResource FormFieldLabelStyle}"/>
+                                    <Picker ItemsSource="{Binding VaccinationOptions}"
+                                            SelectedItem="{Binding NewAnimalVaccination}"
+                                            Style="{StaticResource FormPickerStyle}"/>
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Grid.Row="2" Grid.Column="1">
+                                    <Label Text="Description / Notes" Style="{StaticResource FormFieldLabelStyle}"/>
+                                    <Entry Text="{Binding NewAnimalDescription}"
+                                           Placeholder="Special markings/behavior"
+                                           Style="{StaticResource FormEntryStyle}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Button Text="Save Sighting Details"
+                                    Command="{Binding AddAnimalSightingCommand}"
+                                    Style="{StaticResource PurpleActionButtonStyle}"
+                                    HeightRequest="40"
+                                    Padding="12,6"
+                                    Margin="0,5,0,0"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Search and Filter Panel -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="10">
+                        <VerticalStackLayout Spacing="8">
+                            <SearchBar Text="{Binding SearchQuery}"
+                                       Placeholder="Search by location, description..."
+                                       SearchCommand="{Binding ApplyFiltersCommand}"
+                                       Style="{StaticResource FormSearchBarStyle}"/>
+
+                            <Grid ColumnDefinitions="*, *" ColumnSpacing="8">
+                                <!-- Species filter -->
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="Species Filter" Style="{StaticResource FormFieldLabelStyle}"/>
+                                    <Picker Title="Species"
+                                            ItemsSource="{Binding SpeciesFilterOptions}"
+                                            SelectedItem="{Binding SelectedSpeciesFilter}"
+                                            Style="{StaticResource FilterPickerStyle}"/>
+                                </VerticalStackLayout>
+
+                                <!-- Sterilization filter -->
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="ABC Status Filter" Style="{StaticResource FormFieldLabelStyle}"/>
+                                    <Picker Title="ABC Status"
+                                            ItemsSource="{Binding SterilizationFilterOptions}"
+                                            SelectedItem="{Binding SelectedSterilizationFilter}"
+                                            Style="{StaticResource FilterPickerStyle}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Button Text="Apply Filter &amp; Search"
+                                    Command="{Binding ApplyFiltersCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    HeightRequest="36"
+                                    Padding="12,4"
+                                    FontSize="12"/>
+                        </VerticalStackLayout>
+                    </Border>
+
                 </VerticalStackLayout>
-            </Border>
+            </CollectionView.Header>
 
-            <!-- Search and Filter Panel -->
-            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="10">
-                <VerticalStackLayout Spacing="8">
-                    <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
-                        <SearchBar Grid.Column="0" 
-                                   Text="{Binding SearchQuery}" 
-                                   Placeholder="Search by location, description..." 
-                                   SearchCommand="{Binding ApplyFiltersCommand}"
-                                   HeightRequest="40"/>
-                        
-                        <!-- Species filter -->
-                        <Picker Grid.Column="1" 
-                                Title="Species"
-                                ItemsSource="{Binding SpeciesOptions}" 
-                                SelectedItem="{Binding SelectedSpeciesFilter}"
-                                WidthRequest="80"
-                                HeightRequest="40"/>
-
-                        <!-- Sterilization filter -->
-                        <Picker Grid.Column="2" 
-                                Title="ABC Status"
-                                ItemsSource="{Binding SterilizationOptions}" 
-                                SelectedItem="{Binding SelectedSterilizationFilter}"
-                                WidthRequest="110"
-                                HeightRequest="40"/>
-                    </Grid>
-                    
-                    <Button Text="Apply Filter &amp; Search" 
-                            Command="{Binding ApplyFiltersCommand}"
-                            BackgroundColor="#4B5563"
-                            TextColor="White"
-                            HeightRequest="36"
-                            FontSize="12"/>
-                </VerticalStackLayout>
-            </Border>
-            
-        </VerticalStackLayout>
-
-        <!-- Bottom Section: Animal List -->
-        <CollectionView Grid.Row="1" ItemsSource="{Binding FilteredAnimals}">
             <CollectionView.EmptyView>
                 <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="30">
-                    <Label Text="No stray animal sightings match your filter." 
-                           TextColor="#6B7280" 
-                           FontSize="14" 
+                    <Label Text="No stray animal sightings match your filter."
+                           Style="{StaticResource CardMutedLabelStyle}"
+                           FontSize="14"
                            HorizontalTextAlignment="Center"/>
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:StrayAnimal">
-                    <Border Margin="0,0,0,10" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="12">
+                    <Border Margin="0,0,0,10" Style="{StaticResource CardBorderStyle}" Padding="12">
                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                             <!-- Species Icon -->
-                            <Border Grid.Column="0" StrokeShape="RoundRectangle 20" StrokeThickness="0" BackgroundColor="#F3E8FF" WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Border Grid.Column="0"
+                                    StrokeShape="RoundRectangle 20"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource IconBadgeBgLight}, Dark={StaticResource IconBadgeBgDark}}"
+                                    WidthRequest="40"
+                                    HeightRequest="40"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center">
                                 <Label Text="{Binding SpeciesIcon}" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center"/>
                             </Border>
 
                             <!-- Animal Info -->
                             <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" TextColor="#111827"/>
-                                <Label Text="{Binding LastSightedLocation, StringFormat='📍 Sighted: {0}'}" FontSize="12" TextColor="#4B5563"/>
-                                <Label Text="{Binding Description}" FontSize="11" TextColor="#6B7280" MaxLines="2" LineBreakMode="TailTruncation"/>
-                                <Label Text="{Binding SightingDateDisplay, StringFormat='Date: {0}'}" FontSize="10" TextColor="#9CA3AF"/>
+                                <Label Text="{Binding Name}" Style="{StaticResource CardTitleLabelStyle}" FontSize="16"/>
+                                <Label Text="{Binding LastSightedLocation, StringFormat='📍 Sighted: {0}'}" Style="{StaticResource CardBodyLabelStyle}" FontSize="12"/>
+                                <Label Text="{Binding Description}" Style="{StaticResource CardMutedLabelStyle}" FontSize="11" MaxLines="2" LineBreakMode="TailTruncation"/>
+                                <Label Text="{Binding SightingDateDisplay, StringFormat='Date: {0}'}" Style="{StaticResource CardMutedLabelStyle}" FontSize="10"/>
                             </VerticalStackLayout>
 
                             <!-- Actions & Status Info -->
                             <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center" WidthRequest="110">
                                 <!-- Sterilization Status Button (clickable to modify) -->
-                                <Button Text="{Binding SterilizationStatus}" 
+                                <Button Text="{Binding SterilizationStatus}"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CensusViewModel}}, Path=ToggleSterilizationCommand}"
                                         CommandParameter="{Binding .}"
-                                        BackgroundColor="#E0F2FE" 
-                                        TextColor="#0369A1" 
-                                        FontSize="10" 
-                                        Padding="4"
+                                        Style="{StaticResource CompactButtonStyle}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource ChipBlueBgLight}, Dark={StaticResource ChipBlueBgDark}}"
+                                        TextColor="{AppThemeBinding Light={StaticResource ChipBlueTextLight}, Dark={StaticResource ChipBlueTextDark}}"
+                                        FontSize="10"
+                                        Padding="4,2"
                                         HeightRequest="26"
                                         FontAttributes="Bold" />
 
                                 <!-- Vaccination Status Button (clickable to modify) -->
-                                <Button Text="{Binding VaccinationStatus}" 
+                                <Button Text="{Binding VaccinationStatus}"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CensusViewModel}}, Path=ToggleVaccinationCommand}"
                                         CommandParameter="{Binding .}"
-                                        BackgroundColor="#D1FAE5" 
-                                        TextColor="#065F46" 
-                                        FontSize="9" 
-                                        Padding="4"
+                                        Style="{StaticResource CompactButtonStyle}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource ChipGreenBgLight}, Dark={StaticResource ChipGreenBgDark}}"
+                                        TextColor="{AppThemeBinding Light={StaticResource ChipGreenTextLight}, Dark={StaticResource ChipGreenTextDark}}"
+                                        FontSize="9"
+                                        Padding="4,2"
                                         HeightRequest="26"
                                         FontAttributes="Bold" />
                             </VerticalStackLayout>

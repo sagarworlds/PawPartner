@@ -6,129 +6,180 @@
              x:DataType="vm:AmbulanceViewModel"
              x:Class="PuneStrayCare.Views.AmbulancePage"
              Title="Emergency Rescue &amp; Ambulance"
-             BackgroundColor="#F9FAFB">
+             Style="{StaticResource AppPageStyle}">
 
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="15">
 
             <!-- Report Rescue Request Form -->
-            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#EF4444" BackgroundColor="White" Padding="15">
+            <Border Style="{StaticResource CardBorderStyle}"
+                    Stroke="{AppThemeBinding Light={StaticResource RedActionBg}, Dark={StaticResource RedAccentDark}}">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="🚨 Report Injured / Sick Animal" FontAttributes="Bold" TextColor="#B91C1C" FontSize="16"/>
-                    <Label Text="Alert nearest ambulance instantly. Please provide accurate landmarks." FontSize="11" TextColor="#6B7280"/>
+                    <Label Text="🚨 Report Injured / Sick Animal"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource RedAccentLight}, Dark={StaticResource RedAccentDark}}"
+                           FontSize="16"/>
+                    <Label Text="Alert nearest ambulance instantly. Please provide accurate landmarks."
+                           Style="{StaticResource CardMutedLabelStyle}"
+                           FontSize="11"/>
 
-                    <Grid ColumnDefinitions="*, *" ColumnSpacing="10" RowDefinitions="Auto, Auto, Auto" RowSpacing="8">
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="10" RowDefinitions="Auto, Auto, Auto, Auto" RowSpacing="8">
                         <VerticalStackLayout Grid.Row="0" Grid.Column="0">
-                            <Label Text="Your Name" FontSize="10" TextColor="#6B7280"/>
-                            <Entry Text="{Binding ReporterName}" Placeholder="Reporter Name" HeightRequest="38"/>
+                            <Label Text="Your Name" Style="{StaticResource FormFieldLabelStyle}"/>
+                            <Entry Text="{Binding ReporterName}"
+                                   Placeholder="Reporter Name"
+                                   Style="{StaticResource FormEntryStyle}"/>
                         </VerticalStackLayout>
-                        
+
                         <VerticalStackLayout Grid.Row="0" Grid.Column="1">
-                            <Label Text="Contact Number" FontSize="10" TextColor="#6B7280"/>
-                            <Entry Text="{Binding ReporterContact}" Placeholder="Mobile Number" Keyboard="Telephone" HeightRequest="38"/>
+                            <Label Text="Contact Number" Style="{StaticResource FormFieldLabelStyle}"/>
+                            <Entry Text="{Binding ReporterContact}"
+                                   Placeholder="Mobile Number"
+                                   Keyboard="Telephone"
+                                   Style="{StaticResource FormEntryStyle}"/>
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Grid.Row="1" Grid.Column="0">
-                            <Label Text="Area/Location" FontSize="10" TextColor="#6B7280"/>
-                            <Picker ItemsSource="{Binding CityAreas}" SelectedItem="{Binding LocationArea}" HeightRequest="38"/>
+                            <Label Text="Area/Location" Style="{StaticResource FormFieldLabelStyle}"/>
+                            <Picker ItemsSource="{Binding CityAreas}"
+                                    SelectedItem="{Binding LocationArea}"
+                                    Style="{StaticResource FormPickerStyle}"/>
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Grid.Row="1" Grid.Column="1">
-                            <Label Text="Urgency Level" FontSize="10" TextColor="#6B7280"/>
-                            <Picker ItemsSource="{Binding UrgencyLevels}" SelectedItem="{Binding UrgencyLevel}" HeightRequest="38"/>
+                            <Label Text="Urgency Level" Style="{StaticResource FormFieldLabelStyle}"/>
+                            <Picker ItemsSource="{Binding UrgencyLevels}"
+                                    SelectedItem="{Binding UrgencyLevel}"
+                                    Style="{StaticResource FormPickerStyle}"/>
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2">
-                            <Label Text="Injury Description &amp; Landmark Details" FontSize="10" TextColor="#6B7280"/>
-                            <Entry Text="{Binding InjuryDescription}" Placeholder="Specify injury (e.g. hit by car, bleeding) + exact landmark" HeightRequest="38"/>
+                            <Label Text="Landmark / Spot Details" Style="{StaticResource FormFieldLabelStyle}"/>
+                            <Entry Text="{Binding LocationDetails}"
+                                   Placeholder="Exact landmark or nearby spot (optional)"
+                                   Style="{StaticResource FormEntryStyle}"/>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2">
+                            <Label Text="Injury Description" Style="{StaticResource FormFieldLabelStyle}"/>
+                            <Entry Text="{Binding InjuryDescription}"
+                                   Placeholder="Specify injury (e.g. hit by car, bleeding)"
+                                   Style="{StaticResource FormEntryStyle}"/>
                         </VerticalStackLayout>
                     </Grid>
 
-                    <Button Text="Submit Emergency Report &amp; Find Ambulance" 
+                    <Button Text="Submit Emergency Report &amp; Find Ambulance"
                             Command="{Binding RequestAmbulanceCommand}"
-                            BackgroundColor="#EF4444" 
-                            TextColor="White" 
-                            FontAttributes="Bold"
-                            HeightRequest="42" 
+                            Style="{StaticResource DangerActionButtonStyle}"
+                            HeightRequest="42"
+                            Padding="12,6"
                             Margin="0,5,0,0"/>
                 </VerticalStackLayout>
             </Border>
 
             <!-- Active Dispatches / Logs -->
-            <Label Text="Active Emergency Dispatches" FontSize="18" FontAttributes="Bold" TextColor="#111827"/>
-            
-            <CollectionView ItemsSource="{Binding EmergencyCalls}" HeightRequest="220">
-                <CollectionView.EmptyView>
-                    <Label Text="No active rescue operations in Pune. All clear!" 
-                           TextColor="#6B7280" 
-                           FontSize="13" 
-                           HorizontalOptions="Center" 
-                           VerticalOptions="Center" 
+            <Label Text="Active Emergency Dispatches" Style="{StaticResource SectionHeadingLabelStyle}"/>
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding EmergencyCalls}" Spacing="8">
+                <BindableLayout.EmptyView>
+                    <Label Text="{Binding ActiveCity, StringFormat='No active rescue operations in {0}. All clear!'}"
+                           Style="{StaticResource CardMutedLabelStyle}"
+                           FontSize="13"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"
                            Padding="15"/>
-                </CollectionView.EmptyView>
-                
-                <CollectionView.ItemTemplate>
+                </BindableLayout.EmptyView>
+
+                <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="models:EmergencyCall">
-                        <Border Margin="0,0,0,8" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="12">
-                            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, Auto" RowSpacing="4">
+                        <Border Style="{StaticResource CardBorderStyle}" Padding="12">
+                            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, Auto" RowSpacing="4" ColumnSpacing="8">
                                 <HorizontalStackLayout Grid.Row="0" Grid.Column="0" Spacing="6" VerticalOptions="Center">
-                                    <Border StrokeShape="RoundRectangle 4" BackgroundColor="{Binding UrgencyColor}" Padding="4,2" StrokeThickness="0">
-                                        <Label Text="{Binding UrgencyLevel}" TextColor="White" FontSize="10" FontAttributes="Bold"/>
+                                    <Border StrokeShape="RoundRectangle 4" BackgroundColor="{Binding UrgencyColor}" Padding="6,2" StrokeThickness="0">
+                                        <Label Text="{Binding UrgencyLevel}" TextColor="{StaticResource White}" FontSize="10" FontAttributes="Bold"/>
                                     </Border>
-                                    <Label Text="{Binding LocationDescription}" FontAttributes="Bold" FontSize="14" TextColor="#111827"/>
+                                    <Label Text="{Binding LocationDescription}" Style="{StaticResource CardTitleLabelStyle}" FontSize="14"/>
                                 </HorizontalStackLayout>
-                                
-                                <Label Grid.Row="0" Grid.Column="1" Text="{Binding Status}" FontAttributes="Bold" TextColor="#D97706" FontSize="12" VerticalOptions="Center"/>
-                                
-                                <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}" FontSize="12" TextColor="#4B5563"/>
-                                <Label Grid.Row="2" Grid.Column="0" Text="{Binding AssignedAmbulanceName, StringFormat='Rescue Unit: {0}'}" FontSize="11" TextColor="#2563EB" FontAttributes="Italic"/>
-                                
-                                <Button Grid.Row="2" Grid.Column="1" Text="Complete" 
+
+                                <Label Grid.Row="0" Grid.Column="1"
+                                       Text="{Binding Status}"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource AmberStatLight}, Dark={StaticResource AmberStatDark}}"
+                                       FontSize="12"
+                                       VerticalOptions="Center"/>
+
+                                <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                       Text="{Binding Description}"
+                                       Style="{StaticResource CardBodyLabelStyle}"
+                                       FontSize="12"/>
+
+                                <Label Grid.Row="2" Grid.Column="0"
+                                       Text="{Binding AssignedUnitDisplay}"
+                                       FontSize="11"
+                                       TextColor="{AppThemeBinding Light={StaticResource BlueStatLight}, Dark={StaticResource BlueStatDark}}"
+                                       FontAttributes="Italic"
+                                       VerticalOptions="Center"/>
+
+                                <Button Grid.Row="2" Grid.Column="1"
+                                        Text="Complete"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AmbulanceViewModel}}, Path=CompleteRescueCommand}"
                                         CommandParameter="{Binding .}"
-                                        BackgroundColor="#10B981" 
-                                        TextColor="White" 
-                                        FontSize="10" 
+                                        Style="{StaticResource CompactButtonStyle}"
+                                        BackgroundColor="#10B981"
+                                        TextColor="{StaticResource White}"
+                                        FontSize="10"
                                         HeightRequest="24"
-                                        Padding="6,2">
+                                        Padding="8,2">
                                     <Button.Triggers>
                                         <DataTrigger TargetType="Button" Binding="{Binding Status}" Value="Completed">
                                             <Setter Property="IsVisible" Value="False" />
                                         </DataTrigger>
                                     </Button.Triggers>
-                                </Button> 
+                                </Button>
                             </Grid>
                         </Border>
                     </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
 
             <!-- Rescue Fleet (Ambulance list) -->
-            <Label Text="Rescue Ambulance Fleet (City Coverage)" FontSize="18" FontAttributes="Bold" TextColor="#111827" Margin="0,10,0,0"/>
+            <Label Text="Rescue Ambulance Fleet (City Coverage)" Style="{StaticResource SectionHeadingLabelStyle}" Margin="0,10,0,0"/>
 
-            <CollectionView ItemsSource="{Binding Ambulances}">
-                <CollectionView.ItemTemplate>
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Ambulances}" Spacing="8">
+                <BindableLayout.EmptyView>
+                    <Label Text="{Binding ActiveCity, StringFormat='No rescue ambulances registered in {0}.'}"
+                           Style="{StaticResource CardMutedLabelStyle}"
+                           FontSize="13"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           Padding="15"/>
+                </BindableLayout.EmptyView>
+
+                <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="models:Ambulance">
-                        <Border Margin="0,0,0,8" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E5E7EB" BackgroundColor="White" Padding="12">
+                        <Border Style="{StaticResource CardBorderStyle}" Padding="12">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Label Text="🚑" FontSize="26" VerticalOptions="Center"/>
-                                
+
                                 <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                    <Label Text="{Binding VehicleNumber}" FontAttributes="Bold" FontSize="14" TextColor="#111827"/>
-                                    <Label Text="{Binding DriverName, StringFormat='Driver: {0}'}" FontSize="12" TextColor="#4B5563"/>
-                                    <Label Text="{Binding CurrentArea, StringFormat='Coverage: {0}'}" FontSize="11" TextColor="#6B7280"/>
-                                    <Label Text="{Binding ContactNumber}" FontSize="10" TextColor="#2563EB" FontAttributes="Bold"/>
+                                    <Label Text="{Binding VehicleNumber}" Style="{StaticResource CardTitleLabelStyle}" FontSize="14"/>
+                                    <Label Text="{Binding DriverName, StringFormat='Driver: {0}'}" Style="{StaticResource CardBodyLabelStyle}" FontSize="12"/>
+                                    <Label Text="{Binding CurrentArea, StringFormat='Coverage: {0}'}" Style="{StaticResource CardMutedLabelStyle}" FontSize="11"/>
+                                    <Label Text="{Binding ContactNumber}"
+                                           FontSize="10"
+                                           TextColor="{AppThemeBinding Light={StaticResource BlueStatLight}, Dark={StaticResource BlueStatDark}}"
+                                           FontAttributes="Bold"/>
                                 </VerticalStackLayout>
 
                                 <Border Grid.Column="2" StrokeShape="RoundRectangle 4" BackgroundColor="{Binding StatusColor}" Padding="8,4" StrokeThickness="0" VerticalOptions="Center">
-                                    <Label Text="{Binding Status}" TextColor="White" FontSize="10" FontAttributes="Bold"/>
+                                    <Label Text="{Binding Status}" TextColor="{StaticResource White}" FontSize="10" FontAttributes="Bold"/>
                                 </Border>
                             </Grid>
                         </Border>
                     </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-            
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

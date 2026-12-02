@@ -16,6 +16,18 @@ namespace PuneStrayCare.Models
         public int AvailableSlots => Capacity - CurrentCount;
         public string AvailabilityText => IsAvailable && AvailableSlots > 0 ? $"{AvailableSlots} slots available" : "No slots / Unavailable";
         public string AvailabilityColor => IsAvailable && AvailableSlots > 0 ? "#10B981" : "#EF4444";
+        public string LocationDisplay
+        {
+            get
+            {
+                var hasLocation = !string.IsNullOrWhiteSpace(Location);
+                var hasCity = !string.IsNullOrWhiteSpace(City);
+                if (hasLocation && hasCity) return $"{Location}, {City}";
+                if (hasLocation) return Location;
+                if (hasCity) return City;
+                return "Location not specified";
+            }
+        }
         public string AnimalPreferenceIcon => AllowedAnimals switch
         {
             "Dogs" => "🐶 Only",

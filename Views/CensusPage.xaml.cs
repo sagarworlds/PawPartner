@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PuneStrayCare.ViewModels;
 
 namespace PuneStrayCare.Views
@@ -13,9 +14,16 @@ namespace PuneStrayCare.Views
         protected override async void OnAppearing()
         {
             base.OnAppearing();
-            if (BindingContext is CensusViewModel vm)
+            try
             {
-                await vm.LoadAnimalsCommand.ExecuteAsync(null);
+                if (BindingContext is CensusViewModel vm)
+                {
+                    await vm.LoadAnimalsCommand.ExecuteAsync(null);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"CensusPage OnAppearing Error: {ex.Message}");
             }
         }
     }

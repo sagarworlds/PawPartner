@@ -27,6 +27,82 @@
     <Color x:Key="Gray900">#212121</Color>
     <Color x:Key="Gray950">#141414</Color>
 
+    <!-- App Theme Palette (Raw Color definitions only; theme switching is applied in Styles.xaml) -->
+    <Color x:Key="PageBackgroundLight">#F9FAFB</Color>
+    <Color x:Key="PageBackgroundDark">#111827</Color>
+
+    <Color x:Key="CardBackgroundLight">#FFFFFF</Color>
+    <Color x:Key="CardBackgroundDark">#1F2937</Color>
+
+    <Color x:Key="CardBorderLight">#E5E7EB</Color>
+    <Color x:Key="CardBorderDark">#374151</Color>
+
+    <Color x:Key="InputBackgroundLight">#F3F4F6</Color>
+    <Color x:Key="InputBackgroundDark">#111827</Color>
+
+    <Color x:Key="TextPrimaryLight">#111827</Color>
+    <Color x:Key="TextPrimaryDark">#F9FAFB</Color>
+
+    <Color x:Key="TextSecondaryLight">#4B5563</Color>
+    <Color x:Key="TextSecondaryDark">#D1D5DB</Color>
+
+    <Color x:Key="TextMutedLight">#6B7280</Color>
+    <Color x:Key="TextMutedDark">#9CA3AF</Color>
+
+    <Color x:Key="SectionHeadingLight">#374151</Color>
+    <Color x:Key="SectionHeadingDark">#E5E7EB</Color>
+
+    <Color x:Key="PlaceholderLight">#6B7280</Color>
+    <Color x:Key="PlaceholderDark">#9CA3AF</Color>
+
+    <Color x:Key="HeaderPurple">#6B21A8</Color>
+    <Color x:Key="HeaderPurpleAccent">#7C3AED</Color>
+    <Color x:Key="HeaderSubtext">#E9D5FF</Color>
+
+    <Color x:Key="PurpleAccentLight">#6B21A8</Color>
+    <Color x:Key="PurpleAccentDark">#C084FC</Color>
+
+    <Color x:Key="IconBadgeBgLight">#F3E8FF</Color>
+    <Color x:Key="IconBadgeBgDark">#4C1D95</Color>
+
+    <Color x:Key="TealAccentLight">#0D9488</Color>
+    <Color x:Key="TealAccentDark">#2DD4BF</Color>
+
+    <Color x:Key="RedAccentLight">#B91C1C</Color>
+    <Color x:Key="RedAccentDark">#F87171</Color>
+    <Color x:Key="RedActionBg">#EF4444</Color>
+
+    <Color x:Key="EmeraldStatLight">#059669</Color>
+    <Color x:Key="EmeraldStatDark">#34D399</Color>
+
+    <Color x:Key="AmberStatLight">#D97706</Color>
+    <Color x:Key="AmberStatDark">#FBBF24</Color>
+
+    <Color x:Key="BlueStatLight">#2563EB</Color>
+    <Color x:Key="BlueStatDark">#60A5FA</Color>
+
+    <Color x:Key="AlertBannerBgLight">#FEF2F2</Color>
+    <Color x:Key="AlertBannerBgDark">#3B1219</Color>
+    <Color x:Key="AlertBannerBorderLight">#FCA5A5</Color>
+    <Color x:Key="AlertBannerBorderDark">#DC2626</Color>
+    <Color x:Key="AlertBannerTitleLight">#991B1B</Color>
+    <Color x:Key="AlertBannerTitleDark">#FCA5A5</Color>
+    <Color x:Key="AlertBannerTextLight">#7F1D1D</Color>
+    <Color x:Key="AlertBannerTextDark">#FECACA</Color>
+
+    <Color x:Key="SecondaryButtonBgLight">#4B5563</Color>
+    <Color x:Key="SecondaryButtonBgDark">#374151</Color>
+
+    <Color x:Key="ChipBlueBgLight">#E0F2FE</Color>
+    <Color x:Key="ChipBlueBgDark">#0C4A6E</Color>
+    <Color x:Key="ChipBlueTextLight">#0369A1</Color>
+    <Color x:Key="ChipBlueTextDark">#BAE6FD</Color>
+
+    <Color x:Key="ChipGreenBgLight">#D1FAE5</Color>
+    <Color x:Key="ChipGreenBgDark">#064E3B</Color>
+    <Color x:Key="ChipGreenTextLight">#065F46</Color>
+    <Color x:Key="ChipGreenTextDark">#A7F3D0</Color>
+
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>

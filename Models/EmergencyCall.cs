@@ -24,5 +24,9 @@ namespace PuneStrayCare.Models
         };
 
         public string ReportTimeDisplay => ReportTime.ToString("hh:mm tt, dd MMM");
+
+        public string AssignedUnitDisplay => string.IsNullOrWhiteSpace(AssignedAmbulanceName)
+            ? "Pending NGO assignment"
+            : $"Rescue Unit: {AssignedAmbulanceName}";
     }
 }

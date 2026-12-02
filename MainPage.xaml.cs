@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PuneStrayCare.ViewModels;
 
 namespace PuneStrayCare;
@@ -13,9 +14,16 @@ public partial class MainPage : ContentPage
 	protected override async void OnAppearing()
 	{
 		base.OnAppearing();
-		if (BindingContext is MainViewModel vm)
+		try
 		{
-			await vm.LoadDashboardStatsCommand.ExecuteAsync(null);
+			if (BindingContext is MainViewModel vm)
+			{
+				await vm.LoadDashboardStatsCommand.ExecuteAsync(null);
+			}
+		}
+		catch (Exception ex)
+		{
+			Debug.WriteLine($"MainPage OnAppearing Error: {ex.Message}");
 		}
 	}
 }

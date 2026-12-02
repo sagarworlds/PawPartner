@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PuneStrayCare.ViewModels;
 
 namespace PuneStrayCare.Views
@@ -13,9 +14,16 @@ namespace PuneStrayCare.Views
         protected override async void OnAppearing()
         {
             base.OnAppearing();
-            if (BindingContext is AmbulanceViewModel vm)
+            try
             {
-                await vm.LoadAmbulanceDataCommand.ExecuteAsync(null);
+                if (BindingContext is AmbulanceViewModel vm)
+                {
+                    await vm.LoadAmbulanceDataCommand.ExecuteAsync(null);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"AmbulancePage OnAppearing Error: {ex.Message}");
             }
         }
     }

@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PuneStrayCare.Helpers;
 using PuneStrayCare.Models;
 using PuneStrayCare.Services;
 
@@ -17,6 +19,9 @@ namespace PuneStrayCare.ViewModels
         private ObservableCollection<FosterHome> _filteredFosters = new();
 
         private List<FosterHome> _allFosters = new();
+
+        [ObservableProperty]
+        private string _activeCity = "Pune";
 
         // Filters
         [ObservableProperty]
@@ -33,10 +38,10 @@ namespace PuneStrayCare.ViewModels
         private string _contactNumber = string.Empty;
 
         [ObservableProperty]
-        private string _locationArea = "Kothrud";
+        private string _locationArea = string.Empty;
 
         [ObservableProperty]
-        private int _capacity = 2;
+        private string _capacityInput = "2";
 
         [ObservableProperty]
         private string _allowedAnimals = "Both"; // "Dogs", "Cats", "Both"
@@ -60,39 +65,46 @@ namespace PuneStrayCare.ViewModels
         public FosterViewModel(IDataService dataService)
         {
             _dataService = dataService;
+            SyncCityState();
+        }
+
+        partial void OnSelectedAreaFilterChanged(string value)
+        {
+            ApplyFilters();
+        }
+
+        partial void OnSelectedAnimalFilterChanged(string value)
+        {
+            ApplyFilters();
+        }
+
+        private void SyncCityState()
+        {
+            ActiveCity = string.IsNullOrWhiteSpace(_dataService.CurrentCity)
+                ? "Pune"
+                : _dataService.CurrentCity;
+
+            LocationArea = CityConfig.SyncCityAreas(CityAreas, ActiveCity, LocationArea);
+            SelectedAreaFilter = CityConfig.SyncCityAreas(CityAreaFilterOptions, ActiveCity, SelectedAreaFilter, includeAllOption: true);
+        }
+
+        private async Task RefreshFostersInternalAsync()
+        {
+            SyncCityState();
+            var fosters = await _dataService.GetFosterHomesAsync();
+            _allFosters = fosters.ToList();
+            ApplyFilters();
         }
 
         [RelayCommand]
         public async Task LoadFostersAsync()
         {
+            if (IsBusy) return;
+
             IsBusy = true;
             try
             {
-                // Update areas
-                CityAreas.Clear();
-                CityAreaFilterOptions.Clear();
-                CityAreaFilterOptions.Add("All");
-
-                var areas = PuneStrayCare.Helpers.CityConfig.GetAreasForCity(_dataService.CurrentCity);
-                foreach (var area in areas)
-                {
-                    CityAreas.Add(area);
-                    CityAreaFilterOptions.Add(area);
-                }
-
-                if (!CityAreas.Contains(LocationArea))
-                {
-                    LocationArea = CityAreas.FirstOrDefault() ?? string.Empty;
-                }
-
-                if (!CityAreaFilterOptions.Contains(SelectedAreaFilter))
-                {
-                    SelectedAreaFilter = "All";
-                }
-
-                var fosters = await _dataService.GetFosterHomesAsync();
-                _allFosters = fosters.ToList();
-                ApplyFilters();
+                await RefreshFostersInternalAsync();
             }
             catch (Exception ex)
             {
@@ -109,64 +121,102 @@ namespace PuneStrayCare.ViewModels
         {
             var filtered = _allFosters.AsEnumerable();
 
-            if (SelectedAreaFilter != "All")
+            if (!string.IsNullOrEmpty(SelectedAreaFilter) &&
+                !string.Equals(SelectedAreaFilter, "All", StringComparison.OrdinalIgnoreCase))
             {
-                filtered = filtered.Where(f => f.Location.Equals(SelectedAreaFilter, StringComparison.OrdinalIgnoreCase));
+                filtered = filtered.Where(f =>
+                    string.Equals(f.Location, SelectedAreaFilter, StringComparison.OrdinalIgnoreCase));
             }
 
-            if (SelectedAnimalFilter != "All")
+            if (!string.IsNullOrEmpty(SelectedAnimalFilter) &&
+                !string.Equals(SelectedAnimalFilter, "All", StringComparison.OrdinalIgnoreCase))
             {
-                filtered = filtered.Where(f => 
-                    f.AllowedAnimals.Equals(SelectedAnimalFilter, StringComparison.OrdinalIgnoreCase) || 
-                    f.AllowedAnimals == "Both");
+                filtered = filtered.Where(f =>
+                    string.Equals(f.AllowedAnimals, SelectedAnimalFilter, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(f.AllowedAnimals, "Both", StringComparison.OrdinalIgnoreCase));
             }
 
             FilteredFosters = new ObservableCollection<FosterHome>(filtered);
         }
 
-        [RelayCommand]
+        [RelayCommand(AllowConcurrentExecutions = false)]
         public async Task RegisterFosterAsync()
         {
+            if (IsBusy) return;
+
             if (string.IsNullOrWhiteSpace(HostName) || string.IsNullOrWhiteSpace(ContactNumber))
             {
-                await Shell.Current.DisplayAlertAsync("Validation Error", "Please provide a name and contact number.", "OK");
+                if (Shell.Current != null)
+                {
+                    await Shell.Current.DisplayAlertAsync("Validation Error", "Please provide a name and contact number.", "OK");
+                }
                 return;
             }
 
-            var newFoster = new FosterHome
+            if (string.IsNullOrWhiteSpace(LocationArea))
             {
-                Id = Guid.NewGuid().ToString(),
-                HostName = HostName,
-                ContactNumber = ContactNumber,
-                Location = LocationArea,
-                Capacity = Capacity,
-                CurrentCount = 0,
-                AllowedAnimals = AllowedAnimals,
-                Description = Description,
-                IsAvailable = true
-            };
+                if (Shell.Current != null)
+                {
+                    await Shell.Current.DisplayAlertAsync("Validation Error", "Please select a foster area/location.", "OK");
+                }
+                return;
+            }
 
-            await _dataService.AddFosterHomeAsync(newFoster);
+            if (!int.TryParse(CapacityInput?.Trim(), out int parsedCapacity) || parsedCapacity <= 0)
+            {
+                if (Shell.Current != null)
+                {
+                    await Shell.Current.DisplayAlertAsync("Validation Error", "Please enter a valid positive whole number for host capacity.", "OK");
+                }
+                return;
+            }
 
-            // Clear form
-            HostName = string.Empty;
-            ContactNumber = string.Empty;
-            Description = string.Empty;
-            Capacity = 2;
-            AllowedAnimals = "Both";
+            IsBusy = true;
+            try
+            {
+                var newFoster = new FosterHome
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    HostName = HostName.Trim(),
+                    ContactNumber = ContactNumber.Trim(),
+                    Location = LocationArea.Trim(),
+                    Capacity = parsedCapacity,
+                    CurrentCount = 0,
+                    AllowedAnimals = string.IsNullOrWhiteSpace(AllowedAnimals) ? "Both" : AllowedAnimals,
+                    Description = Description?.Trim() ?? string.Empty,
+                    IsAvailable = true
+                };
 
-            await LoadFostersAsync();
-            await Shell.Current.DisplayAlertAsync("Success", "You have registered successfully as a temporary foster host!", "OK");
+                await _dataService.AddFosterHomeAsync(newFoster);
+
+                // Clear form
+                HostName = string.Empty;
+                ContactNumber = string.Empty;
+                Description = string.Empty;
+                CapacityInput = "2";
+                AllowedAnimals = "Both";
+
+                await RefreshFostersInternalAsync();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+
+            if (Shell.Current != null)
+            {
+                await Shell.Current.DisplayAlertAsync("Success", "You have registered successfully as a temporary foster host!", "OK");
+            }
         }
 
         [RelayCommand]
-        public async Task ContactFosterAsync(FosterHome foster)
+        public async Task ContactFosterAsync(FosterHome? foster)
         {
-            if (foster == null) return;
-            
+            if (foster == null || Shell.Current == null) return;
+
             // Simulates calling/texting the foster host
-            await Shell.Current.DisplayAlertAsync("Contact Host", 
-                $"Host: {foster.HostName}\nContact: {foster.ContactNumber}\nLocation: {foster.Location}\n\nPlease reach out directly to coordinate temporary shelter.", "OK");
+            await Shell.Current.DisplayAlertAsync("Contact Host",
+                $"Host: {foster.HostName}\nContact: {foster.ContactNumber}\nLocation: {foster.LocationDisplay}\n\nPlease reach out directly to coordinate temporary shelter.", "OK");
         }
     }
 }

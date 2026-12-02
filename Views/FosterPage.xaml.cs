@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PuneStrayCare.ViewModels;
 
 namespace PuneStrayCare.Views
@@ -13,9 +14,16 @@ namespace PuneStrayCare.Views
         protected override async void OnAppearing()
         {
             base.OnAppearing();
-            if (BindingContext is FosterViewModel vm)
+            try
             {
-                await vm.LoadFostersCommand.ExecuteAsync(null);
+                if (BindingContext is FosterViewModel vm)
+                {
+                    await vm.LoadFostersCommand.ExecuteAsync(null);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"FosterPage OnAppearing Error: {ex.Message}");
             }
         }
     }
